@@ -1,0 +1,58 @@
+================================================================================
+A lone dollar sign does not swallow the closing quote
+================================================================================
+
+a = "$"
+b = "x$ "
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment_statement
+    (identifier)
+    (primary_expression
+      (string
+        (string_content))))
+  (assignment_statement
+    (identifier)
+    (primary_expression
+      (string
+        (string_content)))))
+
+================================================================================
+Byte expansions
+================================================================================
+
+a = "$0x41 end$0x0A"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment_statement
+    (identifier)
+    (primary_expression
+      (string
+        (string_content
+          (expansion
+            (hex))
+          (expansion
+            (hex)))))))
+
+================================================================================
+Lone backslash before a variable
+================================================================================
+
+a = "c:\dir\$x\\$y é$é"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment_statement
+    (identifier)
+    (primary_expression
+      (string
+        (string_content
+          (escape_sequence)
+          (escape_sequence)
+          (expansion
+            (identifier)))))))

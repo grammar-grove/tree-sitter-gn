@@ -22,181 +22,115 @@ const PREC = {
 };
 
 module.exports = grammar({
-  name: 'gn',
+  name: "gn",
 
-  externals: $ => [
-    $._string_content,
-  ],
+  externals: ($) => [$._string_content],
 
-  extras: $ => [
-    /\s/,
-    $.comment,
-  ],
+  extras: ($) => [/\s/, $.comment],
 
-  supertypes: $ => [
-    $.statement,
-    $.expression,
-  ],
+  supertypes: ($) => [$.statement, $.expression],
 
-  word: $ => $.identifier,
+  word: ($) => $.identifier,
 
   rules: {
-    source_file: $ => repeat($.statement),
+    source_file: ($) => repeat($.statement),
 
-    statement: $ => choice(
-      $.import_statement,
-      $.if_statement,
-      $.foreach_statement,
-      $.assignment_statement,
-      $.expression,
-    ),
+    statement: ($) =>
+      choice($.import_statement, $.if_statement, $.foreach_statement, $.assignment_statement, $.expression),
 
-    import_statement: $ => seq(
-      'import',
-      '(',
-      $.expression,
-      ')',
-    ),
+    import_statement: ($) => seq("import", "(", $.expression, ")"),
 
-    if_statement: $ => prec.right(seq(
-      'if',
-      '(',
-      field('condition', $.expression),
-      ')',
-      field('consequence', $.block),
-      repeat($.else_statement),
-    )),
+    if_statement: ($) =>
+      prec.right(
+        seq("if", "(", field("condition", $.expression), ")", field("consequence", $.block), repeat($.else_statement)),
+      ),
 
-    else_statement: $ => seq(
-      'else',
-      field('alternative', choice($.if_statement, $.block)),
-    ),
+    else_statement: ($) => seq("else", field("alternative", choice($.if_statement, $.block))),
 
-    foreach_statement: $ => seq(
-      'foreach',
-      '(',
-      field('item', $.identifier),
-      ',',
-      field('list', $.expression),
-      ')',
-      $.block,
-    ),
+    foreach_statement: ($) =>
+      seq("foreach", "(", field("item", $.identifier), ",", field("list", $.expression), ")", $.block),
 
-    block: $ => seq(
-      '{',
-      repeat($.statement),
-      '}',
-    ),
+    block: ($) => seq("{", repeat($.statement), "}"),
 
-    assignment_statement: $ => seq(
-      choice($.identifier, $.array_access, $.scope_access),
-      choice('=', '+=', '-='),
-      $.expression,
-    ),
+    assignment_statement: ($) =>
+      seq(choice($.identifier, $.array_access, $.scope_access), choice("=", "+=", "-="), $.expression),
 
-    expression: $ => choice(
-      $.unary_expression,
-      $.binary_expression,
-      $.primary_expression,
-    ),
+    expression: ($) => choice($.unary_expression, $.binary_expression, $.primary_expression),
 
-    primary_expression: $ => choice(
-      $.identifier,
-      $.integer,
-      $.string,
-      $.boolean,
-      $.call_expression,
-      $.array_access,
-      $.scope_access,
-      $.block,
-      $.parenthesized_expression,
-      $.list,
-    ),
+    primary_expression: ($) =>
+      choice(
+        $.identifier,
+        $.integer,
+        $.string,
+        $.boolean,
+        $.call_expression,
+        $.array_access,
+        $.scope_access,
+        $.block,
+        $.parenthesized_expression,
+        $.list,
+      ),
 
-    unary_expression: $ => prec.left(1, seq(
-      '!',
-      $.primary_expression,
-    )),
+    unary_expression: ($) => prec.left(PREC.UNARY, seq("!", choice($.primary_expression, $.unary_expression))),
 
-    binary_expression: $ => {
+    binary_expression: ($) => {
       const table = [
-        [choice('+', '-'), PREC.ADD],
-        [choice('<', '<=', '>', '>='), PREC.COMPARE],
-        [choice('==', '!='), PREC.EQUALITY],
-        ['&&', PREC.LOGICAL_AND],
-        ['||', PREC.LOGICAL_OR],
+        [choice("+", "-"), PREC.ADD],
+        [choice("<", "<=", ">", ">="), PREC.COMPARE],
+        [choice("==", "!="), PREC.EQUALITY],
+        ["&&", PREC.LOGICAL_AND],
+        ["||", PREC.LOGICAL_OR],
       ];
 
       // @ts-ignore
-      return choice(...table.map(([operator, precedence]) => prec.left(precedence, seq(
-        field('left', $.expression),
-        // @ts-ignore
-        field('operator', operator),
-        field('right', $.expression),
-      ))));
+      return choice(
+        ...table.map(([operator, precedence]) =>
+          prec.left(
+            precedence,
+            seq(
+              field("left", $.expression),
+              // @ts-ignore
+              field("operator", operator),
+              field("right", $.expression),
+            ),
+          ),
+        ),
+      );
     },
 
-    call_expression: $ => prec.left(PREC.CALL, seq(
-      field('function', $.identifier),
-      '(',
-      commaSep($.expression),
-      ')',
-      optional($.block),
-    )),
+    call_expression: ($) =>
+      prec.right(PREC.CALL, seq(field("function", $.identifier), "(", commaSep($.expression), ")", optional($.block))),
 
-    array_access: $ => prec.left(PREC.MEMBER, seq(
-      field('array', $.expression),
-      '[',
-      field('index', $.expression),
-      ']',
-    )),
+    array_access: ($) =>
+      prec.left(PREC.MEMBER, seq(field("array", $.expression), "[", field("index", $.expression), "]")),
 
-    scope_access: $ => prec.left(PREC.MEMBER, seq(
-      field('scope', $.expression),
-      '.',
-      field('field', $.identifier),
-    )),
+    scope_access: ($) => prec.left(PREC.MEMBER, seq(field("scope", $.expression), ".", field("field", $.identifier))),
 
-    parenthesized_expression: $ => seq(
-      '(',
-      $.expression,
-      ')',
-    ),
+    parenthesized_expression: ($) => seq("(", $.expression, ")"),
 
-    list: $ => seq(
-      '[',
-      commaSep($.expression),
-      ']',
-    ),
+    list: ($) => seq("[", commaSep($.expression), "]"),
 
-    string: $ => seq(
-      '"',
-      optional($.string_content),
-      '"',
-    ),
+    string: ($) => seq('"', optional($.string_content), '"'),
 
-    string_content: $ => repeat1(choice(
-      $.escape_sequence,
-      $.expansion,
-      $._string_content,
-    )),
+    string_content: ($) => repeat1(choice($.escape_sequence, $.expansion, $._string_content)),
 
-    escape_sequence: _ => /\\["$\\]/,
+    escape_sequence: (_) => /\\["$\\]/,
 
-    expansion: $ => choice(
-      seq('$', choice($.identifier, $.hex)),
-      seq('${', choice($.identifier, $.array_access, $.scope_access), '}'),
-    ),
+    expansion: ($) =>
+      choice(
+        seq("$", choice($.identifier, $.hex)),
+        seq("${", choice($.identifier, $.array_access, $.scope_access), "}"),
+      ),
 
-    integer: _ => /-?\d+/,
+    integer: (_) => /-?\d+/,
 
-    hex: _ => /0x[0-9a-fA-F]+/,
+    hex: (_) => /0x[0-9a-fA-F]+/,
 
-    boolean: _ => choice('true', 'false'),
+    boolean: (_) => choice("true", "false"),
 
-    identifier: _ => /[a-zA-Z_][a-zA-Z0-9_]*/,
+    identifier: (_) => /[a-zA-Z_][a-zA-Z0-9_]*/,
 
-    comment: _ => token(seq('#', /.*/)),
+    comment: (_) => token(seq("#", /.*/)),
   },
 });
 
@@ -221,5 +155,5 @@ function commaSep(rule) {
  *
  */
 function commaSep1(rule) {
-  return seq(rule, repeat(seq(',', rule)), optional(','));
+  return seq(rule, repeat(seq(",", rule)), optional(","));
 }

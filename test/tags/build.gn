@@ -1,0 +1,32 @@
+import("//toolchain/warnings.gni")
+#       ^ reference.module
+
+declare_args() {
+  use_tracing = false
+# ^ definition.variable
+}
+
+app_sources = [ "app/main.cc" ]
+# <- definition.variable
+
+config("strict") {
+#       ^ definition.module
+}
+
+template("unit_test") {
+#         ^ definition.function
+  executable(target_name) {
+# ^ reference.call
+  }
+}
+
+static_library("engine") {
+#               ^ definition.class
+  sources = app_sources
+}
+
+if (is_mac) {
+  source_set("engine_mac") {
+#             ^ definition.class
+  }
+}

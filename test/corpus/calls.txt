@@ -1,0 +1,41 @@
+================================================================================
+A call's block belongs to the call
+================================================================================
+
+static_library("base") {
+  sources = [ "a.cc" ]
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (primary_expression
+    (call_expression
+      function: (identifier)
+      (primary_expression
+        (string
+          (string_content)))
+      (block
+        (assignment_statement
+          (identifier)
+          (primary_expression
+            (list
+              (primary_expression
+                (string
+                  (string_content))))))))))
+
+================================================================================
+Repeated negation
+================================================================================
+
+a = !!b
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment_statement
+    (identifier)
+    (unary_expression
+      (unary_expression
+        (primary_expression
+          (identifier))))))

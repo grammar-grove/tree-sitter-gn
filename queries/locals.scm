@@ -1,6 +1,6 @@
 [
-  (source_file)
   (block)
-] @scope
+  (source_file)
+] @local.scope
 
-(identifier) @reference
+(identifier) @local.reference
