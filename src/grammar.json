@@ -294,7 +294,7 @@
     },
     "unary_expression": {
       "type": "PREC_LEFT",
-      "value": 8,
+      "value": 6,
       "content": {
         "type": "SEQ",
         "members": [
@@ -525,7 +525,7 @@
     },
     "call_expression": {
       "type": "PREC_RIGHT",
-      "value": 6,
+      "value": 7,
       "content": {
         "type": "SEQ",
         "members": [
@@ -607,7 +607,7 @@
     },
     "array_access": {
       "type": "PREC_LEFT",
-      "value": 7,
+      "value": 8,
       "content": {
         "type": "SEQ",
         "members": [
@@ -616,7 +616,7 @@
             "name": "array",
             "content": {
               "type": "SYMBOL",
-              "name": "expression"
+              "name": "primary_expression"
             }
           },
           {
@@ -640,7 +640,7 @@
     },
     "scope_access": {
       "type": "PREC_LEFT",
-      "value": 7,
+      "value": 8,
       "content": {
         "type": "SEQ",
         "members": [
@@ -649,7 +649,7 @@
             "name": "scope",
             "content": {
               "type": "SYMBOL",
-              "name": "expression"
+              "name": "primary_expression"
             }
           },
           {
@@ -854,7 +854,7 @@
     },
     "hex": {
       "type": "PATTERN",
-      "value": "0x[0-9a-fA-F]+"
+      "value": "0x[0-9a-fA-F]{1,2}"
     },
     "boolean": {
       "type": "CHOICE",

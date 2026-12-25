@@ -74,3 +74,51 @@ a = b < c && d > e || f
             (identifier))))
       (primary_expression
         (identifier)))))
+
+================================================================================
+Negation of a member and of an element
+================================================================================
+
+x = !a.b
+y = !c[0] && d
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment_statement
+    (identifier)
+    (unary_expression
+      (primary_expression
+        (scope_access
+          (primary_expression
+            (identifier))
+          (identifier)))))
+  (assignment_statement
+    (identifier)
+    (binary_expression
+      (unary_expression
+        (primary_expression
+          (array_access
+            (primary_expression
+              (identifier))
+            (primary_expression
+              (integer)))))
+      (primary_expression
+        (identifier)))))
+
+================================================================================
+A byte expansion takes two digits
+================================================================================
+
+x = "$0x41BB"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment_statement
+    (identifier)
+    (primary_expression
+      (string
+        (string_content
+          (expansion
+            (hex)))))))

@@ -16,9 +16,10 @@ const PREC = {
   EQUALITY: 3,
   COMPARE: 4,
   ADD: 5,
-  CALL: 6,
-  MEMBER: 7,
-  UNARY: 8,
+  UNARY: 6,
+  CALL: 7,
+  // `!a.b` and `!a[0]` negate the member, as GN reads them.
+  MEMBER: 8,
 };
 
 module.exports = grammar({
@@ -102,9 +103,10 @@ module.exports = grammar({
       prec.right(PREC.CALL, seq(field("function", $.identifier), "(", commaSep($.expression), ")", optional($.block))),
 
     array_access: ($) =>
-      prec.left(PREC.MEMBER, seq(field("array", $.expression), "[", field("index", $.expression), "]")),
+      prec.left(PREC.MEMBER, seq(field("array", $.primary_expression), "[", field("index", $.expression), "]")),
 
-    scope_access: ($) => prec.left(PREC.MEMBER, seq(field("scope", $.expression), ".", field("field", $.identifier))),
+    scope_access: ($) =>
+      prec.left(PREC.MEMBER, seq(field("scope", $.primary_expression), ".", field("field", $.identifier))),
 
     parenthesized_expression: ($) => seq("(", $.expression, ")"),
 
@@ -124,7 +126,8 @@ module.exports = grammar({
 
     integer: (_) => /-?\d+/,
 
-    hex: (_) => /0x[0-9a-fA-F]+/,
+    // `$0x` expands one byte, so digits after the second are text.
+    hex: (_) => /0x[0-9a-fA-F]{1,2}/,
 
     boolean: (_) => choice("true", "false"),
 
