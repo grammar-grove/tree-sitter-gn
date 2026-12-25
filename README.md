@@ -10,6 +10,12 @@ A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for GN, main
 Imported with its history from [tree-sitter-grammars/tree-sitter-gn](https://github.com/tree-sitter-grammars/tree-sitter-gn). Upstream changes are
 merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
+## Limitations
+
+- The grammar accepts more than GN does, for example a statement that is a bare expression. So `a-1`, which GN
+  tokenizes as `a` then `-1` and rejects, parses here as two statements.
+- Recovery from thousands of unfinished statements in a row, such as `x = a + x = a + ...`, takes seconds.
+
 ## Use
 
 This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
