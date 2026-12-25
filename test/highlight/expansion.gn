@@ -1,0 +1,3 @@
+x = "$0x41BB"
+#     ^ string.special
+#         ^ !string.special
